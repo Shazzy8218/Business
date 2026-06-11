@@ -1,0 +1,69 @@
+# =============================================================================
+# MatchSMB — .gitignore
+# =============================================================================
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+.Python
+
+# Environment
+.env
+.env.local
+.env.production
+.env.staging
+*.env
+
+# Virtual environments
+venv/
+.venv/
+env/
+virtualenv/
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+*.orig
+*.bak
+
+# Testing / Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.coverage.*
+*.cover
+.coverage.data
+coverage.xml
+
+# Deployment packages
+*.zip
+*.tar.gz
+*.tgz
+
+# Logs
+*.log
+/tmp/
+
+# Database (local)
+*.db
+*.sqlite
+*.sqlite3
+data/
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Project specific
+matchsmb-pipeline*.zip

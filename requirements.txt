@@ -1,0 +1,53 @@
+# =============================================================================
+# MatchSMB — Python Dependencies
+# =============================================================================
+# Install with: pip install -r requirements.txt
+# Use matching Python version (3.11+)
+
+# --- Core ---
+python-dotenv>=1.0.0           # Environment variable loading from .env files
+pydantic>=2.0.0                # Data validation (optional; Settings works without it)
+pydantic-settings>=2.0.0       # Settings management with env var support
+
+# --- LLM / AI ---
+openai>=1.0.0                  # OpenAI API client (GPT-4, GPT-4o)
+anthropic>=0.30.0              # Anthropic API client (Claude)
+
+# --- Email ---
+sendgrid>=6.11.0               # SendGrid v3 API for email delivery
+
+# --- Payments ---
+stripe>=7.0.0                  # Stripe payment processing
+
+# --- Lead Enrichment ---
+# clearbit>=1.7.0              # Clearbit API (uncomment when using)
+# apollo-client>=1.0.0         # Apollo.io API (uncomment when using)
+
+# --- Web Framework (Dashboard) ---
+flask>=3.0.0                   # Dashboard web server
+flask-cors>=4.0.0              # CORS support for dashboard
+
+# --- HTTP / Networking ---
+requests>=2.31.0               # HTTP client for API calls
+httpx>=0.25.0                  # Async HTTP client
+urllib3>=2.0.0                 # HTTP connection pooling
+
+# --- Utilities ---
+python-dateutil>=2.8.0         # Date parsing utilities
+pytz>=2023.3                   # Timezone support
+uuid>=1.30                     # UUID generation (stdlib fallback)
+
+# --- Development / Testing ---
+pytest>=8.0.0                  # Test framework
+pytest-cov>=4.1.0              # Code coverage
+pytest-mock>=3.12.0            # Mocking utilities
+
+# --- Development Server ---
+gunicorn>=21.2.0               # Production WSGI server for dashboard
+uvicorn>=0.24.0                # ASGI server (if using FastAPI)
+
+# --- Logging ---
+structlog>=24.0.0              # Structured logging (optional upgrade)
+
+# --- Monitoring ---
+# prometheus-client>=0.19.0    # Prometheus metrics (uncomment when using)

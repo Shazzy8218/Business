@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MatchSMB Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="login-screen" class="screen">
+        <div class="login-card">
+            <div class="login-logo">📊</div>
+            <h1>MatchSMB Dashboard</h1>
+            <p class="login-subtitle">Owner Monitoring Interface</p>
+            <div class="login-form">
+                <input type="password" id="api-key-input" placeholder="Enter API Key" autofocus>
+                <button id="login-btn" onclick="login()">Sign In</button>
+                <p id="login-error" class="error-text hidden"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Screen -->
+    <div id="dashboard-screen" class="screen hidden">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <span class="sidebar-logo">📊</span>
+                <span class="sidebar-title">MatchSMB</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-page="overview" onclick="navigate('overview')">
+                    <span>📈</span> Overview
+                </a>
+                <a href="#" class="nav-item" data-page="leads" onclick="navigate('leads')">
+                    <span>👥</span> Leads
+                </a>
+                <a href="#" class="nav-item" data-page="clients" onclick="navigate('clients')">
+                    <span>🏢</span> Clients
+                </a>
+                <a href="#" class="nav-item" data-page="transactions" onclick="navigate('transactions')">
+                    <span>💰</span> Transactions
+                </a>
+                <a href="#" class="nav-item" data-page="settings" onclick="navigate('settings')">
+                    <span>⚙️</span> Settings
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="health-indicator" id="health-indicator">
+                    <span class="health-dot" id="health-dot"></span>
+                    <span id="health-text">Checking...</span>
+                </div>
+                <button class="logout-btn" onclick="logout()">Sign Out</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="page-header">
+                <h1 id="page-title">Overview</h1>
+                <div class="header-actions">
+                    <span id="last-update" class="last-update"></span>
+                    <button onclick="refreshData()" class="refresh-btn">🔄</button>
+                </div>
+            </header>
+
+            <div id="page-content">
+                <!-- Dynamic content loaded by JS -->
+            </div>
+        </main>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

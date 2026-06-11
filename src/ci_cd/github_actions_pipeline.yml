@@ -1,0 +1,169 @@
+# =============================================================================
+# MatchSMB — GitHub Actions CI/CD Pipeline
+# =============================================================================
+# Place this file in: .github/workflows/pipeline.yml (in your repo root)
+#
+# Runs:
+#   - Tests on every push/PR
+#   - Linting and type checking
+#   - Deploys to staging on main branch pushes
+#   - Deploys to production on tagged releases (v*.*.*)
+# =============================================================================
+
+name: MatchSMB CI/CD
+
+on:
+  push:
+    branches: [main, develop]
+    tags: ["v*.*.*"]
+  pull_request:
+    branches: [main]
+
+env:
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  # ── Job 1: Test ────────────────────────────────────────────────────────────
+  test:
+    name: Run Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest pytest-cov flake8 mypy
+
+      - name: Lint with flake8
+        run: |
+          flake8 src/ --count --max-complexity=10 --max-line-length=100 --statistics
+
+      - name: Type check with mypy
+        run: |
+          mypy src/ --ignore-missing-imports || true
+
+      - name: Run tests with coverage
+        run: |
+          cd src
+          python -m pytest tests/ -v --cov=. --cov-report=term-missing
+
+  # ── Job 2: Build & Package ────────────────────────────────────────────────
+  build:
+    name: Build Deployment Package
+    needs: [test]
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Create deployment package
+        run: |
+          mkdir -p dist
+          cp -r src dist/
+          cp requirements.txt dist/
+          cp .env.template dist/
+          cd dist
+          pip install -r requirements.txt --target . --no-cache-dir --quiet
+          zip -r ../matchsmb-pipeline.zip . -q
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: matchsmb-pipeline
+          path: matchsmb-pipeline.zip
+
+  # ── Job 3: Deploy to Staging ──────────────────────────────────────────────
+  deploy-staging:
+    name: Deploy to Staging
+    needs: [build]
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    environment: staging
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: matchsmb-pipeline
+
+      - name: Deploy to AWS Lambda (Staging)
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: us-east-1
+        run: |
+          # Upload to S3 and update Lambda function
+          ZIP_KEY="lambdas/matchsmb-pipeline-staging-$(date +%Y%m%d-%H%M%S).zip"
+          aws s3 cp matchsmb-pipeline.zip "s3://${{ secrets.S3_BUCKET }}/${ZIP_KEY}"
+          aws lambda update-function-code \
+            --function-name matchsmb-pipeline-staging \
+            --s3-bucket "${{ secrets.S3_BUCKET }}" \
+            --s3-key "${ZIP_KEY}" \
+            --publish
+
+  # ── Job 4: Deploy to Production ───────────────────────────────────────────
+  deploy-production:
+    name: Deploy to Production
+    needs: [build]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    environment: production
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: matchsmb-pipeline
+
+      - name: Deploy to AWS Lambda (Production)
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID_PROD }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY_PROD }}
+          AWS_DEFAULT_REGION: us-east-1
+        run: |
+          ZIP_KEY="lambdas/matchsmb-pipeline-production-$(date +%Y%m%d-%H%M%S).zip"
+          aws s3 cp matchsmb-pipeline.zip "s3://${{ secrets.S3_BUCKET_PROD }}/${ZIP_KEY}"
+          aws lambda update-function-code \
+            --function-name matchsmb-pipeline-production \
+            --s3-bucket "${{ secrets.S3_BUCKET_PROD }}" \
+            --s3-key "${ZIP_KEY}" \
+            --publish
+
+  # ── Job 5: Dashboard Deploy ───────────────────────────────────────────────
+  deploy-dashboard:
+    name: Deploy Dashboard
+    needs: [test]
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install gunicorn
+
+      - name: Deploy dashboard via SSH
+        env:
+          SSH_HOST: ${{ secrets.DASHBOARD_SSH_HOST }}
+          SSH_USER: ${{ secrets.DASHBOARD_SSH_USER }}
+          SSH_KEY: ${{ secrets.DASHBOARD_SSH_KEY }}
+        run: |
+          # Example: Deploy to a VM or App Runner
+          echo "Dashboard deployment placeholder"
+          echo "In production, this step deploys to your hosting platform"
